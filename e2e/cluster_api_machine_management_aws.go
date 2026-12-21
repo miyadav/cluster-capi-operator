@@ -23,6 +23,7 @@ import (
 	awsv1 "sigs.k8s.io/cluster-api-provider-aws/v2/api/v1beta2"
 	"sigs.k8s.io/controller-runtime/pkg/envtest/komega"
 
+	ote "github.com/openshift-eng/openshift-tests-extension/pkg/ginkgo"
 	configv1 "github.com/openshift/api/config/v1"
 	"github.com/openshift/api/features"
 	"github.com/openshift/cluster-capi-operator/e2e/framework"
@@ -46,13 +47,14 @@ var _ = Describe("[sig-cluster-lifecycle][OCPFeatureGate:ClusterAPIMachineManage
 		})
 
 		Context("AWS provider deployment", func() {
-			It("should have the capa-controller-manager deployment available", func() {
+			It("should have the capa-controller-manager deployment available", ote.Suites("openshift/conformance/parallel/active-01"), func() {
 				framework.AssertDeploymentAvailable("capa-controller-manager", framework.CAPINamespace)
 			})
 		})
 
 		Context("AWS infrastructure CRDs", func() {
 			DescribeTable("should have core AWS Cluster API CRDs installed and established",
+				ote.Suites("openshift/conformance/parallel/active-01"),
 				func(name string) {
 					crd := &apiextensionsv1.CustomResourceDefinition{ObjectMeta: metav1.ObjectMeta{Name: name}}
 					Eventually(komega.Object(crd)).WithTimeout(framework.WaitMedium).WithPolling(framework.RetryMedium).Should(
@@ -68,7 +70,7 @@ var _ = Describe("[sig-cluster-lifecycle][OCPFeatureGate:ClusterAPIMachineManage
 		})
 
 		Context("Management cluster AWS resources", func() {
-			It("should have the AWSCluster object ready", func() {
+			It("should have the AWSCluster object ready", ote.Suites("openshift/conformance/parallel/active-01"), func() {
 				awsCluster := &awsv1.AWSCluster{ObjectMeta: metav1.ObjectMeta{
 					Name:      clusterName,
 					Namespace: framework.CAPINamespace,
