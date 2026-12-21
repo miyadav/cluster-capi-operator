@@ -25,6 +25,7 @@ import (
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
+	ote "github.com/openshift-eng/openshift-tests-extension/pkg/ginkgo"
 
 	corev1 "k8s.io/api/core/v1"
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
@@ -289,13 +290,13 @@ var _ = Describe("[sig-cluster-lifecycle][OCPFeatureGate:ClusterAPIOperator] Clu
 			})
 		})
 
-		It("should report Upgradeable=True naming the target release when the payload CRDs are compatible", NodeTimeout(20*time.Minute), func(ctx SpecContext) {
+		It("should report Upgradeable=True naming the target release when the payload CRDs are compatible", ote.Suites("openshift/conformance/serial/candidate-01"), NodeTimeout(20*time.Minute), func(ctx SpecContext) {
 			By("Waiting for Upgradeable=True naming the target release", func() {
 				expectUpgradeableCondition(ctx, configv1.ConditionTrue, upgradeTargetVersion)
 			})
 		})
 
-		It("should report Upgradeable=False when a CRD conflicts and recover after the CRD is remediated", NodeTimeout(20*time.Minute), func(ctx SpecContext) {
+		It("should report Upgradeable=False when a CRD conflicts and recover after the CRD is remediated", ote.Suites("openshift/conformance/serial/candidate-01"), NodeTimeout(20*time.Minute), func(ctx SpecContext) {
 			// NOTE(2026-11-09): OTE does not respect Ordered specs, so each
 			// test in this suite must also be safe to execute individually
 

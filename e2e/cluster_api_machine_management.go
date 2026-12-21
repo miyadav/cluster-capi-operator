@@ -22,6 +22,7 @@ import (
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
+	ote "github.com/openshift-eng/openshift-tests-extension/pkg/ginkgo"
 
 	appsv1 "k8s.io/api/apps/v1"
 	corev1 "k8s.io/api/core/v1"
@@ -50,11 +51,11 @@ var _ = Describe("[sig-cluster-lifecycle][OCPFeatureGate:ClusterAPIMachineManage
 	})
 
 	Context("Controller deployments", func() {
-		It("should have the capi-controllers deployment available", func() {
+		It("should have the capi-controllers deployment available", ote.Suites("openshift/conformance/parallel/candidate-01"), func() {
 			framework.AssertDeploymentAvailable("capi-controllers", framework.CAPINamespace)
 		})
 
-		It("should have the machine-api-migration deployment available", func() {
+		It("should have the machine-api-migration deployment available", ote.Suites("openshift/conformance/parallel/candidate-01"), func() {
 			if !framework.IsFeatureGateEnabled(ctx, cl, features.FeatureGateMachineAPIMigration) {
 				Skip("Skipping, machine-api-migration is only deployed when MachineAPIMigration is enabled")
 			}
@@ -66,6 +67,7 @@ var _ = Describe("[sig-cluster-lifecycle][OCPFeatureGate:ClusterAPIMachineManage
 	Context("CRD & API readiness", func() {
 		// TODO: revisit once OCPCLOUD-3435 is done
 		DescribeTable("should have core Cluster API CRDs installed and established",
+			ote.Suites("openshift/conformance/parallel/candidate-01"),
 			func(crdName string) {
 				crd := &apiextensionsv1.CustomResourceDefinition{ObjectMeta: metav1.ObjectMeta{Name: crdName}}
 				Eventually(komega.Object(crd)).WithTimeout(framework.WaitMedium).WithPolling(framework.RetryMedium).Should(
@@ -79,7 +81,7 @@ var _ = Describe("[sig-cluster-lifecycle][OCPFeatureGate:ClusterAPIMachineManage
 	})
 
 	Context("Management cluster resources", func() {
-		It("should have a projected-token management cluster kubeconfig Secret", func() {
+		It("should have a projected-token management cluster kubeconfig Secret", ote.Suites("openshift/conformance/parallel/candidate-01"), func() {
 			secret := &corev1.Secret{ObjectMeta: metav1.ObjectMeta{
 				Name:      fmt.Sprintf("%s-kubeconfig", clusterName),
 				Namespace: framework.CAPINamespace,
@@ -110,7 +112,7 @@ var _ = Describe("[sig-cluster-lifecycle][OCPFeatureGate:ClusterAPIMachineManage
 			Expect(kubeconfig.CurrentContext).To(Equal("management-cluster"))
 		})
 
-		It("should not have the removed capi-controllers token Secret", func() {
+		It("should not have the removed capi-controllers token Secret", ote.Suites("openshift/conformance/parallel/candidate-01"), func() {
 			secret := &corev1.Secret{ObjectMeta: metav1.ObjectMeta{
 				Name:      "capi-controllers-token",
 				Namespace: framework.CAPINamespace,
@@ -136,7 +138,7 @@ var _ = Describe("[OTP][Jira:OCPCLOUD][OCPFeatureGate:ClusterAPIMachineManagemen
 			}
 		})
 
-		It("should have workload management annotations on all deployments", Label("Lifecycle:informing"), func() {
+		It("should have workload management annotations on all deployments", ote.Suites("openshift/conformance/parallel/candidate-01"), Label("Lifecycle:informing"), func() {
 			By("Listing deployments in the Cluster API namespace")
 			deploys := &appsv1.DeploymentList{}
 			Expect(cl.List(ctx, deploys, client.InNamespace(framework.CAPINamespace))).To(Succeed())
@@ -152,7 +154,7 @@ var _ = Describe("[OTP][Jira:OCPCLOUD][OCPFeatureGate:ClusterAPIMachineManagemen
 			}
 		})
 
-		It("should have FallbackToLogsOnError as terminationMessagePolicy", Label("Lifecycle:informing"), func() {
+		It("should have FallbackToLogsOnError as terminationMessagePolicy", ote.Suites("openshift/conformance/parallel/candidate-01"), Label("Lifecycle:informing"), func() {
 			By("Listing deployments in the Cluster API namespace")
 			deploys := &appsv1.DeploymentList{}
 			Expect(cl.List(ctx, deploys, client.InNamespace(framework.CAPINamespace))).To(Succeed())
@@ -242,7 +244,7 @@ var _ = Describe("[OTP][Jira:OCPCLOUD][sig-cluster-lifecycle] Cluster_Infrastruc
 			}
 		})
 
-		It("should have IPAM CRDs installed", Label("Lifecycle:informing"), func() {
+		It("should have IPAM CRDs installed", ote.Suites("openshift/conformance/parallel/candidate-01"), Label("Lifecycle:informing"), func() {
 			ipamCRDs := []string{
 				"ipaddressclaims.ipam.cluster.x-k8s.io",
 				"ipaddresses.ipam.cluster.x-k8s.io",
