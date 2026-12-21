@@ -32,6 +32,7 @@ import (
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
+	ote "github.com/openshift-eng/openshift-tests-extension/pkg/ginkgo"
 	openshiftapiextensionsv1 "github.com/openshift/api/apiextensions/v1"
 	configv1 "github.com/openshift/api/config/v1"
 	"github.com/openshift/api/features"
@@ -138,7 +139,7 @@ var _ = Describe("[sig-cluster-lifecycle][OCPFeatureGate:CRDCompatibilityRequire
 	})
 
 	Context("Deployment health", func() {
-		It("should have a running deployment and static ValidatingWebhookConfigs", func() {
+		It("should have a running deployment and static ValidatingWebhookConfigs", ote.Suites("openshift/conformance/parallel/active-01"), func() {
 			By("Checking the compatibility-requirements-controllers deployment is Available", func() {
 				deployment := &appsv1.Deployment{}
 
@@ -183,7 +184,7 @@ var _ = Describe("[sig-cluster-lifecycle][OCPFeatureGate:CRDCompatibilityRequire
 	})
 
 	Context("Deployment replicas", func() {
-		It("should have the correct number of replicas based on cluster topology", func() {
+		It("should have the correct number of replicas based on cluster topology", ote.Suites("openshift/conformance/parallel/active-01"), func() {
 			deployment := &appsv1.Deployment{}
 			Expect(cl.Get(ctx, client.ObjectKey{
 				Namespace: framework.CompatibilityRequirementsNamespace,
@@ -215,7 +216,7 @@ var _ = Describe("[sig-cluster-lifecycle][OCPFeatureGate:CRDCompatibilityRequire
 			waitForRequirementReady(testCRD, requirement)
 		})
 
-		It("should allow compatible CRD updates", func() {
+		It("should allow compatible CRD updates", ote.Suites("openshift/conformance/parallel/active-01"), func() {
 			By("Adding a new optional property to the CRD (compatible change)", func() {
 				Eventually(func() error {
 					fresh := &apiextensionsv1.CustomResourceDefinition{}
@@ -236,7 +237,7 @@ var _ = Describe("[sig-cluster-lifecycle][OCPFeatureGate:CRDCompatibilityRequire
 			})
 		})
 
-		It("should reject incompatible CRD updates", func() {
+		It("should reject incompatible CRD updates", ote.Suites("openshift/conformance/parallel/active-01"), func() {
 			By("Attempting to remove the status property from the CRD", func() {
 				Eventually(func() error {
 					fresh := &apiextensionsv1.CustomResourceDefinition{}
@@ -286,7 +287,7 @@ var _ = Describe("[sig-cluster-lifecycle][OCPFeatureGate:CRDCompatibilityRequire
 			})
 		})
 
-		It("should accept CRs that conform to the compatibility schema", func() {
+		It("should accept CRs that conform to the compatibility schema", ote.Suites("openshift/conformance/parallel/active-01"), func() {
 			By("Submitting a valid CR with the required appName field", func() {
 				validCR := test.NewTestObject(testCRDGVK(testCRD)).
 					WithName("valid-cr-test").
@@ -305,7 +306,7 @@ var _ = Describe("[sig-cluster-lifecycle][OCPFeatureGate:CRDCompatibilityRequire
 			})
 		})
 
-		It("should reject CRs that do not conform to the compatibility schema", func() {
+		It("should reject CRs that do not conform to the compatibility schema", ote.Suites("openshift/conformance/parallel/active-01"), func() {
 			By("Submitting a CR missing the required appName field", func() {
 				invalidCR := test.NewTestObject(testCRDGVK(testCRD)).
 					WithName("invalid-cr-test").

@@ -26,6 +26,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/envtest/komega"
 
+	ote "github.com/openshift-eng/openshift-tests-extension/pkg/ginkgo"
 	openshiftapiextensionsv1 "github.com/openshift/api/apiextensions/v1"
 	configv1 "github.com/openshift/api/config/v1"
 	"github.com/openshift/api/features"
@@ -114,7 +115,7 @@ var _ = Describe("[sig-cluster-lifecycle][OCPFeatureGate:ClusterAPIMachineManage
 	// with any other spec under --procs; the Serial label is what the
 	// openshift-tests-extension routes on for its serial suite.
 	Serial, Label("Serial"), Label("skip-topology:External"), func() {
-		It("should hand off the unmanaged Cluster CRD and enforce compatibility", func() {
+		It("should hand off the unmanaged Cluster CRD and enforce compatibility", ote.Suites("openshift/conformance/serial/candidate-01"), func() {
 			var (
 				clusterAPI  *operatorv1.ClusterAPI
 				clusterCRD  *apiextensionsv1.CustomResourceDefinition
